@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#078ff0"><title>IUBAT Mechanical Alumni Reunion 2027 — Photo Frame</title>
+<style>
+:root{--blue:#078ff0;--deep:#0757d9;--ink:#172033;--muted:#687386}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);background:linear-gradient(145deg,#eaf6ff,#f7faff 55%,#eaf1ff);min-height:100vh}.wrap{max-width:1120px;margin:auto;padding:28px 18px 50px}.top{text-align:center;margin-bottom:22px}.tag{display:inline-block;background:#d9efff;color:#0756a7;padding:7px 13px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.08em}.top h1{font-size:clamp(26px,4vw,42px);margin:12px 0 7px;line-height:1.1}.top p{margin:0;color:var(--muted)}.app{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:24px;align-items:start}.preview-card,.panel{background:#fff;border:1px solid #e5edf7;border-radius:22px;box-shadow:0 14px 40px #17365d12}.preview-card{padding:14px}.canvas-wrap{width:100%;max-width:690px;margin:auto;overflow:hidden;border-radius:14px;background:#e9f3fb;line-height:0;touch-action:none}.canvas-wrap canvas{width:100%;height:auto;display:block;cursor:grab;touch-action:none}.canvas-wrap canvas:active{cursor:grabbing}.hint{text-align:center;color:var(--muted);font-size:13px;padding:12px 5px 2px}.panel{padding:23px}.panel h2{font-size:20px;margin:0 0 7px}.sub{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 20px}.upload{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed #9bcdf4;background:#f2f9ff;color:#075eae;padding:17px;border-radius:14px;font-weight:750;cursor:pointer;text-align:center}.upload:hover{background:#e7f4ff}.upload input{display:none}.control{margin-top:21px}.control label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;margin-bottom:10px}.control output{color:#0879d5;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#078ff0}.buttons{display:grid;gap:10px;margin-top:24px}.btn{border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(100deg,var(--blue),var(--deep));color:#fff;box-shadow:0 8px 18px #087fe533}.secondary{background:#edf4fb;color:#24334a}.btn:disabled{opacity:.45;cursor:not-allowed}.smallprint{font-size:12px;color:var(--muted);line-height:1.55;margin:17px 0 0}.status{font-size:13px;color:#0871c5;margin-top:12px;min-height:18px}.footer{text-align:center;color:#7b8798;font-size:12px;margin-top:22px}@media(max-width:800px){.app{grid-template-columns:1fr}.panel{order:-1}.wrap{padding:20px 12px 36px}.panel{padding:19px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><span class="tag">IUBAT MECHANICAL ALUMNI</span><h1>Create your reunion photo</h1><p>Upload a picture, adjust it inside the frame, and share your 3rd Reunion 2027 profile photo.</p></header>
+  <section class="app">
+    <div class="preview-card"><div class="canvas-wrap" id="canvasWrap"><canvas id="canvas" width="2048" height="2048" aria-label="Your photo with the IUBAT reunion frame"></canvas></div><div class="hint">Tip: Drag your photo to reposition it inside the frame.</div></div>
+    <aside class="panel">
+      <h2>Make your photo frame</h2><p class="sub">Your photo stays on your device. Nothing is uploaded to a server.</p>
+      <label class="upload" for="photoInput"><span>＋</span><span id="uploadLabel">Choose your photo</span><input id="photoInput" type="file" accept="image/*"></label>
+      <div class="control"><label for="zoom">Zoom <output id="zoomValue">100%</output></label><input id="zoom" type="range" min="100" max="300" value="100" step="1" disabled></div>
+      <div class="buttons"><button class="btn primary" id="download" disabled>Download my framed photo ↓</button><button class="btn secondary" id="reset" disabled>Reset photo position</button></div>
+      <div class="status" id="status" role="status">Choose a photo to get started.</div>
+      <p class="smallprint">For the best result, use a clear portrait or square photo. After downloading, you can upload it as your Facebook, WhatsApp, or other social profile picture.</p>
+    </aside>
+  </section>
+  <div class="footer">Made for IUBAT Mechanical Alumni Reunion 2027</div>
+</main>
+<script>
+(() => {
+ const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+ const photoInput=document.getElementById('photoInput'),zoom=document.getElementById('zoom'),zoomValue=document.getElementById('zoomValue');
+ const download=document.getElementById('download'),reset=document.getElementById('reset'),status=document.getElementById('status'),uploadLabel=document.getElementById('uploadLabel');
+ const frame=new Image(); frame.src='frame.png';
+ let photo=null,scale=1,baseScale=1,x=0,y=0,dragging=false,lastX=0,lastY=0;
+ function draw(){
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   if(photo){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.drawImage(photo,-photo.width/2,-photo.height/2);ctx.restore();}
+   if(frame.complete&&frame.naturalWidth)ctx.drawImage(frame,0,0,canvas.width,canvas.height);
+ }
+ frame.onload=draw;
+ function fitPhoto(){baseScale=Math.max(canvas.width/photo.width,canvas.height/photo.height);scale=baseScale;x=canvas.width/2;y=canvas.height/2;zoom.value=100;zoomValue.value='100%';draw();}
+ photoInput.addEventListener('change',e=>{
+   const file=e.target.files&&e.target.files[0];if(!file)return;
+   if(!file.type.startsWith('image/')){status.textContent='Please choose an image file.';return;}
+   const url=URL.createObjectURL(file),img=new Image();
+   img.onload=()=>{photo=img;fitPhoto();download.disabled=false;reset.disabled=false;zoom.disabled=false;uploadLabel.textContent=file.name.length>25?file.name.slice(0,22)+'…':file.name;status.textContent='Photo ready! Drag it to adjust the crop.';URL.revokeObjectURL(url);};
+   img.onerror=()=>{status.textContent='Could not open that image. Please try another one.';URL.revokeObjectURL(url);};img.src=url;
+ });
+ zoom.addEventListener('input',()=>{if(!photo)return;const next=baseScale*Number(zoom.value)/100;const factor=next/scale;x=canvas.width/2+(x-canvas.width/2)*factor;y=canvas.height/2+(y-canvas.height/2)*factor;scale=next;zoomValue.value=zoom.value+'%';draw();});
+ reset.addEventListener('click',()=>{if(photo){fitPhoto();status.textContent='Photo position reset.';}});
+ function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+ canvas.addEventListener('pointerdown',e=>{if(!photo)return;dragging=true;canvas.setPointerCapture(e.pointerId);const p=point(e);lastX=p.x;lastY=p.y;});
+ canvas.addEventListener('pointermove',e=>{if(!dragging)return;const p=point(e);x+=p.x-lastX;y+=p.y-lastY;lastX=p.x;lastY=p.y;draw();});
+ canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
+ download.addEventListener('click',()=>{if(!photo)return;draw();canvas.toBlob(blob=>{if(!blob){status.textContent='Could not create the image. Please try again.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='IUBAT-Mechanical-Alumni-Reunion-2027.png';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);status.textContent='Your framed photo has been downloaded!';},'image/png');});
+ draw();
+})();
+</script>
+</body></html>
